@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -36,7 +37,7 @@ class MainActivity : ComponentActivity() {
     
     val origHandler = Thread.getDefaultUncaughtExceptionHandler()
     Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
-      android.util.Log.e("RivoraCrash", "FATAL CRASH on thread ${thread.name}: ${throwable.message}", throwable)
+      Log.e("RivoraCrash", "FATAL CRASH on thread ${thread.name}: ${throwable.message}", throwable)
       try {
         val crashFile = java.io.File(getExternalFilesDir(null) ?: filesDir, "crash.log")
         crashFile.writeText("Crash on ${thread.name}: ${throwable.stackTraceToString()}\n")
@@ -44,9 +45,23 @@ class MainActivity : ComponentActivity() {
       origHandler?.uncaughtException(thread, throwable)
     }
 
-    MultiNetworkManager.getInstance(this).startMonitoring()
-    DownloadEngine.getInstance(this)
-    com.rivora.updater.AppUpdateManager.getInstance(this).checkForUpdatesOnStartup()
+    try {
+      MultiNetworkManager.getInstance(this).startMonitoring()
+    } catch (e: Exception) {
+      Log.e("MainActivity", "Failed to start network monitoring", e)
+    }
+
+    try {
+      DownloadEngine.getInstance(this)
+    } catch (e: Exception) {
+      Log.e("MainActivity", "Failed to init DownloadEngine", e)
+    }
+
+    try {
+      com.rivora.updater.AppUpdateManager.getInstance(this).checkForUpdatesOnStartup()
+    } catch (e: Exception) {
+      Log.e("MainActivity", "Failed to check for updates on startup", e)
+    }
 
     enableEdgeToEdge()
     setContent {
