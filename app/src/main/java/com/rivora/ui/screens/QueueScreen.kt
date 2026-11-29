@@ -56,10 +56,9 @@ import com.rivora.util.ByteFormatter
 import com.rivora.ui.components.RivoraCard
 
 /**
- * Downloads Screen (Rivora):
- * Clean, minimal, high-speed download manager.
- * Displays logo + Rivora, network indicator, download items when active,
- * "Click + to Download" when empty, and the bottom-right circular + floating button.
+ * Downloads Screen (Rivora Editorial Redesign):
+ * Restrained, editorial, tactile download manager.
+ * Preserves all existing parameters, callbacks, and state wiring.
  */
 @Composable
 fun QueueScreen(
@@ -99,7 +98,7 @@ fun QueueScreen(
     Column(
       modifier = Modifier.fillMaxSize()
     ) {
-      // 1. Top Bar: Rivora Logo & Brand with Network Status Pill
+      // 1. Top Bar: Brand & Network Status
       Row(
         modifier = Modifier
           .fillMaxWidth()
@@ -122,8 +121,8 @@ fun QueueScreen(
             text = "Sonu Merger",
             style = RivoraType.headingScreen.copy(
               color = RivoraColor.TextPrimary,
-              fontSize = 20.sp,
-              fontWeight = FontWeight.Bold
+              fontSize = 18.sp,
+              fontWeight = FontWeight.SemiBold
             )
           )
         }
@@ -149,13 +148,13 @@ fun QueueScreen(
           ) {
             NetworkDot(
               color = if (isWifiConnected) RivoraColor.Orange else if (isCellularConnected) RivoraColor.StreamSecondary else RivoraColor.TextDisabled,
-              size = 8.dp
+              size = 7.dp
             )
             Text(
               text = when (activeNetworks) {
-                2 -> "2 networks ▾"
-                1 -> "1 network ▾"
-                else -> "Offline ▾"
+                2 -> "2 networks"
+                1 -> "1 network"
+                else -> "Offline"
               },
               style = RivoraType.ButtonLabel.copy(color = RivoraColor.TextPrimary, fontSize = 11.sp)
             )
@@ -179,7 +178,7 @@ fun QueueScreen(
               imageVector = Icons.Rounded.Settings,
               contentDescription = "Settings",
               tint = RivoraColor.TextSecondary,
-              modifier = Modifier.size(16.dp)
+              modifier = Modifier.size(15.dp)
             )
           }
         }
@@ -190,7 +189,7 @@ fun QueueScreen(
         modifier = Modifier
           .weight(1f)
           .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
       ) {
         // Section Header: Downloads
         item {
@@ -203,19 +202,19 @@ fun QueueScreen(
           ) {
             Text(
               text = "Downloads",
-              style = RivoraType.headingScreen.copy(color = RivoraColor.TextPrimary, fontSize = 22.sp)
+              style = RivoraType.headingScreen.copy(color = RivoraColor.TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             )
             if (activeCount > 0 || queueCount > 0) {
               Text(
                 text = when {
-                  activeCount > 0 && isPaused -> "1 PAUSED"
-                  activeCount > 0 -> "$activeCount DOWNLOADING"
-                  queueCount > 0 -> "$queueCount QUEUED"
+                  activeCount > 0 && isPaused -> "Paused"
+                  activeCount > 0 -> "Downloading"
+                  queueCount > 0 -> "Queued"
                   else -> ""
                 },
-                style = RivoraType.Eyebrow.copy(
+                style = RivoraType.rivoraText(RivoraType.Mono, 11f, FontWeight.Medium, 0.5f, 14f).copy(
                   color = when {
-                    activeCount > 0 && isPaused -> RivoraColor.Amber
+                    activeCount > 0 && isPaused -> RivoraColor.Orange
                     activeCount > 0 -> RivoraColor.OrangeBright
                     else -> RivoraColor.TextSecondary
                   }
@@ -225,7 +224,7 @@ fun QueueScreen(
           }
         }
 
-        // CARD 1: Real Active Multi-Stream Download (if present)
+        // Active Download Card
         if (activeItem != null && (activeItem.status == DownloadStatus.ACTIVE || activeItem.status == DownloadStatus.PAUSED)) {
           val progress = if (activeItem.totalBytes > 0) {
             (activeItem.downloadedBytes.toFloat() / activeItem.totalBytes).coerceIn(0f, 1f)
@@ -233,7 +232,6 @@ fun QueueScreen(
 
           item {
             RivoraCard(
-              hasAura = true,
               modifier = Modifier
                 .fillMaxWidth()
                 .clickable { onOpenDetail(activeItem) }
@@ -252,12 +250,12 @@ fun QueueScreen(
                     modifier = Modifier
                       .clip(RoundedCornerShape(6.dp))
                       .background(RivoraColor.SurfaceRaised)
-                      .border(1.dp, RivoraColor.Orange.copy(alpha = 0.5f), RoundedCornerShape(6.dp))
+                      .border(1.dp, RivoraColor.OutlineSoft, RoundedCornerShape(6.dp))
                       .padding(horizontal = 6.dp, vertical = 2.dp)
                   ) {
                     Text(
                       text = activeItem.fileExtension.ifBlank { "FILE" },
-                      style = RivoraType.rivoraText(RivoraType.Mono, 10f, FontWeight.Bold, 0f, 12f)
+                      style = RivoraType.rivoraText(RivoraType.Mono, 10f, FontWeight.SemiBold, 0f, 12f)
                         .copy(color = RivoraColor.OrangeBright)
                     )
                   }
@@ -265,7 +263,7 @@ fun QueueScreen(
                     text = activeItem.fileName,
                     style = RivoraType.RowName.copy(
                       color = RivoraColor.TextPrimary,
-                      fontWeight = FontWeight.SemiBold
+                      fontWeight = FontWeight.Medium
                     ),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -276,30 +274,26 @@ fun QueueScreen(
                   verticalAlignment = Alignment.CenterVertically,
                   horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                  // Sleek, balanced percentage badge
+                  // Percentage Badge in Monospace
                   Box(
                     modifier = Modifier
                       .clip(RoundedCornerShape(6.dp))
-                      .background(if (isPaused) RivoraColor.Amber.copy(alpha = 0.12f) else RivoraColor.Orange.copy(alpha = 0.12f))
-                      .border(
-                        width = 1.dp,
-                        color = if (isPaused) RivoraColor.Amber.copy(alpha = 0.35f) else RivoraColor.Orange.copy(alpha = 0.35f),
-                        shape = RoundedCornerShape(6.dp)
-                      )
+                      .background(RivoraColor.SurfaceRaised)
+                      .border(1.dp, RivoraColor.BorderSubtle, RoundedCornerShape(6.dp))
                       .padding(horizontal = 7.dp, vertical = 3.dp),
                     contentAlignment = Alignment.Center
                   ) {
                     Text(
                       text = "${(progress * 100).toInt()}%",
-                      style = RivoraType.rivoraText(RivoraType.Mono, 12f, FontWeight.SemiBold, 0.2f, 15f)
-                        .copy(color = if (isPaused) RivoraColor.Amber else RivoraColor.OrangeBright)
+                      style = RivoraType.rivoraText(RivoraType.Mono, 11.5f, FontWeight.Medium, 0f, 15f)
+                        .copy(color = RivoraColor.OrangeBright)
                     )
                   }
 
-                  // Upgraded Circular Pause / Resume Quick Button
+                  // Pause / Resume Button
                   Box(
                     modifier = Modifier
-                      .size(30.dp)
+                      .size(28.dp)
                       .clip(CircleShape)
                       .background(RivoraColor.SurfaceRaised)
                       .border(1.dp, RivoraColor.BorderSubtle, CircleShape)
@@ -309,15 +303,15 @@ fun QueueScreen(
                     Icon(
                       imageVector = if (isPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
                       contentDescription = if (isPaused) "Resume" else "Pause",
-                      tint = if (isPaused) RivoraColor.OrangeBright else RivoraColor.TextPrimary,
-                      modifier = Modifier.size(16.dp)
+                      tint = RivoraColor.TextPrimary,
+                      modifier = Modifier.size(15.dp)
                     )
                   }
 
-                  // Upgraded Circular Cancel Quick Button
+                  // Cancel Button
                   Box(
                     modifier = Modifier
-                      .size(30.dp)
+                      .size(28.dp)
                       .clip(CircleShape)
                       .background(RivoraColor.SurfaceRaised)
                       .border(1.dp, RivoraColor.BorderSubtle, CircleShape)
@@ -328,7 +322,7 @@ fun QueueScreen(
                       imageVector = Icons.Rounded.Close,
                       contentDescription = "Cancel",
                       tint = RivoraColor.TextSecondary,
-                      modifier = Modifier.size(15.dp)
+                      modifier = Modifier.size(14.dp)
                     )
                   }
                 }
@@ -365,19 +359,19 @@ fun QueueScreen(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                  text = if (isPaused) "PAUSED" else "$currentSpeedText $unitText",
-                  style = RivoraType.rivoraText(RivoraType.Mono, 12.5f, FontWeight.Bold, 0f, 16f)
-                    .copy(color = if (isPaused) RivoraColor.Amber else RivoraColor.Orange),
+                  text = if (isPaused) "Paused" else "$currentSpeedText $unitText",
+                  style = RivoraType.rivoraText(RivoraType.Mono, 11.5f, FontWeight.SemiBold, 0f, 15f)
+                    .copy(color = RivoraColor.Orange),
                   softWrap = false,
                   maxLines = 1
                 )
               }
 
-              // Progress Bar
+              // Slim Solid Progress Bar
               Box(
                 modifier = Modifier
                   .fillMaxWidth()
-                  .height(6.dp)
+                  .height(5.dp)
                   .clip(RoundedCornerShape(999.dp))
                   .background(RivoraColor.ProgressTrack)
               ) {
@@ -385,14 +379,14 @@ fun QueueScreen(
                   modifier = Modifier
                     .fillMaxWidth(progress.coerceIn(0f, 1f))
                     .fillMaxHeight()
-                    .background(if (isPaused) RivoraColor.Amber else RivoraColor.Orange)
+                    .background(if (isPaused) RivoraColor.TextMuted else RivoraColor.Orange)
                 )
               }
             }
           }
         }
 
-        // CARDS 2: Dynamic Items in Queue (Waiting downloads)
+        // Queued Items
         items(queue) { item ->
           RivoraCard(modifier = Modifier.fillMaxWidth()) {
             Row(
@@ -414,7 +408,7 @@ fun QueueScreen(
                 ) {
                   Text(
                     text = item.fileExtension.ifBlank { "FILE" },
-                    style = RivoraType.rivoraText(RivoraType.Mono, 10f, FontWeight.Bold, 0f, 12f)
+                    style = RivoraType.rivoraText(RivoraType.Mono, 10f, FontWeight.SemiBold, 0f, 12f)
                       .copy(color = RivoraColor.TextMuted)
                   )
                 }
@@ -437,15 +431,15 @@ fun QueueScreen(
                   modifier = Modifier
                     .clip(RoundedCornerShape(6.dp))
                     .background(RivoraColor.SurfaceRaised)
-                    .border(1.dp, RivoraColor.Orange.copy(alpha = 0.5f), RoundedCornerShape(6.dp))
+                    .border(1.dp, RivoraColor.BorderDefault, RoundedCornerShape(6.dp))
                     .clickable { onStartQueued(item.id) }
                     .padding(horizontal = 8.dp, vertical = 4.dp),
                   contentAlignment = Alignment.Center
                 ) {
                   Text(
                     text = "Start",
-                    style = RivoraType.rivoraText(RivoraType.Sans, 11f, FontWeight.SemiBold, 0f, 14f)
-                      .copy(color = RivoraColor.OrangeBright)
+                    style = RivoraType.rivoraText(RivoraType.Sans, 11f, FontWeight.Medium, 0f, 14f)
+                      .copy(color = RivoraColor.TextPrimary)
                   )
                 }
                 Box(
@@ -461,7 +455,7 @@ fun QueueScreen(
                     imageVector = Icons.Rounded.Close,
                     contentDescription = "Remove",
                     tint = RivoraColor.TextSecondary,
-                    modifier = Modifier.size(14.dp)
+                    modifier = Modifier.size(13.dp)
                   )
                 }
               }
@@ -474,21 +468,21 @@ fun QueueScreen(
             }
 
             Text(
-              text = "$sizeFormatted · Queued (waiting for slot)",
+              text = "$sizeFormatted · Queued",
               style = RivoraType.MetaLine.copy(color = RivoraColor.TextMuted)
             )
 
             Box(
               modifier = Modifier
                 .fillMaxWidth()
-                .height(6.dp)
+                .height(5.dp)
                 .clip(RoundedCornerShape(999.dp))
                 .background(RivoraColor.ProgressTrack)
             )
           }
         }
 
-        // CARDS 3: Dynamic Completed Items
+        // Completed Items
         items(finished) { item ->
           RivoraCard(
             modifier = Modifier
@@ -509,20 +503,20 @@ fun QueueScreen(
                   modifier = Modifier
                     .clip(RoundedCornerShape(6.dp))
                     .background(RivoraColor.SurfaceRaised)
-                    .border(1.dp, Color(0xFF4FD1C5).copy(alpha = 0.4f), RoundedCornerShape(6.dp))
+                    .border(1.dp, RivoraColor.BorderSubtle, RoundedCornerShape(6.dp))
                     .padding(horizontal = 6.dp, vertical = 2.dp)
                 ) {
                   Text(
                     text = item.fileExtension.ifBlank { "DONE" },
-                    style = RivoraType.rivoraText(RivoraType.Mono, 10f, FontWeight.Bold, 0f, 12f)
-                      .copy(color = Color(0xFF4FD1C5))
+                    style = RivoraType.rivoraText(RivoraType.Mono, 10f, FontWeight.SemiBold, 0f, 12f)
+                      .copy(color = RivoraColor.TextPrimary)
                   )
                 }
                 Text(
                   text = item.fileName,
                   style = RivoraType.RowName.copy(
                     color = RivoraColor.TextPrimary,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.Medium
                   ),
                   maxLines = 1,
                   overflow = TextOverflow.Ellipsis
@@ -533,35 +527,34 @@ fun QueueScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
               ) {
-                // Open File Button
                 Box(
                   modifier = Modifier
                     .clip(RoundedCornerShape(6.dp))
-                    .background(Color(0x224FD1C5))
-                    .border(1.dp, Color(0xFF4FD1C5), RoundedCornerShape(6.dp))
+                    .background(RivoraColor.SurfaceRaised)
+                    .border(1.dp, RivoraColor.BorderDefault, RoundedCornerShape(6.dp))
                     .clickable { onOpenFile(item) }
                     .padding(horizontal = 8.dp, vertical = 4.dp),
                   contentAlignment = Alignment.Center
                 ) {
                   Text(
                     text = "Open",
-                    style = RivoraType.rivoraText(RivoraType.Sans, 11f, FontWeight.SemiBold, 0f, 14f)
-                      .copy(color = Color(0xFF4FD1C5))
+                    style = RivoraType.rivoraText(RivoraType.Sans, 11f, FontWeight.Medium, 0f, 14f)
+                      .copy(color = RivoraColor.TextPrimary)
                   )
                 }
-                // Delete Button
                 Box(
                   modifier = Modifier
+                    .size(28.dp)
                     .clip(CircleShape)
                     .background(RivoraColor.SurfaceRaised)
-                    .border(1.dp, RivoraColor.BorderDefault, CircleShape)
-                    .clickable { onDeleteFinished(item) }
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                    .border(1.dp, RivoraColor.BorderSubtle, CircleShape)
+                    .clickable { onDeleteFinished(item) },
                   contentAlignment = Alignment.Center
                 ) {
                   Text(
                     text = "✕",
-                    style = TextStyle(fontSize = 11.sp, color = RivoraColor.TextSecondary, fontWeight = FontWeight.Bold)
+                    style = TextStyle(fontSize = 11.sp, color = RivoraColor.TextSecondary, fontWeight = FontWeight.Bold),
+                    textAlign = TextAlign.Center
                   )
                 }
               }
@@ -579,20 +572,20 @@ fun QueueScreen(
               verticalAlignment = Alignment.CenterVertically
             ) {
               Text(
-                text = "$sizeFormatted · Saved to ${item.destinationPath}",
+                text = "$sizeFormatted · Completed",
                 style = RivoraType.MetaLine.copy(color = RivoraColor.TextSecondary)
               )
               Text(
                 text = "100%",
-                style = RivoraType.rivoraText(RivoraType.Mono, 12f, FontWeight.Bold, 0f, 14f)
-                  .copy(color = Color(0xFF4FD1C5))
+                style = RivoraType.rivoraText(RivoraType.Mono, 11.5f, FontWeight.Medium, 0f, 14f)
+                  .copy(color = RivoraColor.TextPrimary)
               )
             }
 
             Box(
               modifier = Modifier
                 .fillMaxWidth()
-                .height(6.dp)
+                .height(5.dp)
                 .clip(RoundedCornerShape(999.dp))
                 .background(RivoraColor.ProgressTrack)
             ) {
@@ -600,13 +593,13 @@ fun QueueScreen(
                 modifier = Modifier
                   .fillMaxWidth()
                   .fillMaxHeight()
-                  .background(Color(0xFF4FD1C5))
+                  .background(RivoraColor.TextPrimary)
               )
             }
           }
         }
 
-        // Clean Empty State: only "Click + to Download" as requested
+        // Clean Empty State
         if (activeItem == null && queue.isEmpty() && finished.isEmpty()) {
           item {
             Box(
@@ -616,13 +609,13 @@ fun QueueScreen(
               contentAlignment = Alignment.Center
             ) {
               Text(
-                text = "Click + to Download",
+                text = "Add download",
                 style = RivoraType.rivoraText(
                   family = RivoraType.Sans,
-                  size = 16f,
+                  size = 15f,
                   weight = FontWeight.Medium,
-                  tracking = 0.2f,
-                  line = 22f
+                  tracking = 0f,
+                  line = 20f
                 ).copy(color = RivoraColor.TextMuted),
                 textAlign = TextAlign.Center
               )
@@ -636,15 +629,10 @@ fun QueueScreen(
     Box(
       modifier = Modifier
         .align(Alignment.BottomEnd)
-        .padding(end = 22.dp, bottom = 28.dp)
-        .size(58.dp)
+        .padding(end = 20.dp, bottom = 24.dp)
+        .size(54.dp)
         .clip(CircleShape)
-        .background(
-          brush = Brush.radialGradient(
-            colors = listOf(RivoraColor.OrangeBright, RivoraColor.Orange),
-            radius = 80f
-          )
-        )
+        .background(RivoraColor.Orange)
         .clickable(
           interactionSource = remember { MutableInteractionSource() },
           indication = null,
@@ -655,12 +643,12 @@ fun QueueScreen(
       Text(
         text = "+",
         style = TextStyle(
-          fontSize = 34.sp,
+          fontSize = 30.sp,
           fontWeight = FontWeight.Light,
           color = Color.White,
           textAlign = TextAlign.Center
         ),
-        modifier = Modifier.offset(y = (-2).dp)
+        modifier = Modifier.offset(y = (-1).dp)
       )
     }
   }

@@ -55,7 +55,6 @@ import com.rivora.ui.components.NetworkDot
 import com.rivora.ui.components.RivoraButton
 import com.rivora.ui.components.RivoraButtonVariant
 import com.rivora.ui.components.RivoraCard
-import kotlinx.coroutines.delay
 
 data class DetectedFileInfo(
   val name: String,
@@ -67,6 +66,11 @@ data class DetectedFileInfo(
   val resolvedUrl: String = ""
 )
 
+/**
+ * Add Download Screen (Rivora Editorial Redesign):
+ * Clean, restrained, tactile file adding interface.
+ * Preserves all backend url probing, folder picking, torrent picking, and state wiring.
+ */
 @Composable
 fun AddDownloadScreen(
   queueCount: Int = 0,
@@ -130,7 +134,7 @@ fun AddDownloadScreen(
         name = fileName,
         size = "Torrent",
         ext = ext,
-        tag = "multi-stream torrent",
+        tag = "torrent",
         totalBytes = 0L,
         isResumable = true
       )
@@ -146,7 +150,6 @@ fun AddDownloadScreen(
       probeError = null
       validationWarning = null
       
-      // Probe using real backend UrlProber
       val probe = com.rivora.backend.UrlProber.probe(trimmed)
       isChecking = false
 
@@ -172,7 +175,7 @@ fun AddDownloadScreen(
           name = probe.fileName,
           size = sizeFormatted,
           ext = probe.fileExtension,
-          tag = if (probe.isResumable) "resumable · multi-stream" else "single-stream",
+          tag = if (probe.isResumable) "resumable" else "single-stream",
           totalBytes = probe.totalBytes,
           isResumable = probe.isResumable,
           resolvedUrl = probe.url
@@ -192,7 +195,7 @@ fun AddDownloadScreen(
       .background(RivoraColor.App)
       .padding(horizontal = 16.dp)
   ) {
-    // 1. Top Bar with Queue Shortcut Pill
+    // 1. Top Bar
     Row(
       modifier = Modifier
         .fillMaxWidth()
@@ -213,7 +216,7 @@ fun AddDownloadScreen(
         )
         Text(
           text = "Sonu Merger",
-          style = RivoraType.headingScreen.copy(color = RivoraColor.TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+          style = RivoraType.headingScreen.copy(color = RivoraColor.TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         )
       }
 
@@ -224,27 +227,28 @@ fun AddDownloadScreen(
           .background(RivoraColor.Surface)
           .border(1.dp, RivoraColor.BorderDefault, RoundedCornerShape(999.dp))
           .clickable { onNavigateToQueue() }
-          .padding(horizontal = 14.dp, vertical = 7.dp),
+          .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
       ) {
         Box(
           modifier = Modifier
-            .size(7.dp)
+            .size(6.dp)
             .clip(CircleShape)
             .background(RivoraColor.Orange)
-        )
+        ) {
+        }
         Text(
-          text = if (queueCount > 0) "Downloads ($queueCount) →" else "Downloads →",
+          text = if (queueCount > 0) "Downloads ($queueCount)" else "Downloads",
           style = RivoraType.ButtonLabel.copy(
             color = RivoraColor.TextPrimary,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = FontWeight.Medium
           )
         )
       }
     }
 
-    // 2. "New download" Card Centered on Screen
+    // 2. Add download Card Centered
     Box(
       modifier = Modifier
         .weight(1f)
@@ -252,7 +256,6 @@ fun AddDownloadScreen(
       contentAlignment = Alignment.Center
     ) {
       RivoraCard(
-        hasAura = true,
         modifier = Modifier.fillMaxWidth()
       ) {
         Row(
@@ -261,37 +264,37 @@ fun AddDownloadScreen(
           verticalAlignment = Alignment.CenterVertically
         ) {
           Text(
-            text = "New download",
+            text = "Add download",
             style = RivoraType.headingCard.copy(
               color = RivoraColor.TextPrimary,
-              fontSize = 18.sp,
+              fontSize = 17.sp,
               fontWeight = FontWeight.SemiBold
             )
           )
           Text(
-            text = "Browse Web →",
+            text = "Browse Web",
             style = RivoraType.ButtonLabel.copy(
               color = RivoraColor.OrangeBright,
-              fontWeight = FontWeight.SemiBold
+              fontWeight = FontWeight.Medium
             ),
             modifier = Modifier
-              .clip(RoundedCornerShape(8.dp))
+              .clip(RoundedCornerShape(6.dp))
               .clickable { onNavigateToBrowser() }
-              .padding(horizontal = 8.dp, vertical = 4.dp)
+              .padding(horizontal = 6.dp, vertical = 3.dp)
           )
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
-        // Full Size Link Input Bar (fills the entire card width)
+        // Link Input Bar
         Row(
           modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .height(46.dp)
+            .clip(RoundedCornerShape(10.dp))
             .background(RivoraColor.SurfaceRaised)
-            .border(1.dp, RivoraColor.BorderDefault, RoundedCornerShape(12.dp))
-            .padding(horizontal = 14.dp),
+            .border(1.dp, RivoraColor.BorderDefault, RoundedCornerShape(10.dp))
+            .padding(horizontal = 12.dp),
           verticalAlignment = Alignment.CenterVertically
         ) {
           BasicTextField(
@@ -301,7 +304,7 @@ fun AddDownloadScreen(
             cursorBrush = SolidColor(RivoraColor.Orange),
             textStyle = TextStyle(
               fontFamily = RivoraType.Mono,
-              fontSize = 13.5.sp,
+              fontSize = 13.sp,
               fontWeight = FontWeight.Normal,
               color = RivoraColor.TextPrimary
             ),
@@ -312,7 +315,7 @@ fun AddDownloadScreen(
                   text = "URL or magnet link...",
                   style = TextStyle(
                     fontFamily = RivoraType.Mono,
-                    fontSize = 13.5.sp,
+                    fontSize = 13.sp,
                     color = RivoraColor.TextMuted
                   )
                 )
@@ -324,7 +327,7 @@ fun AddDownloadScreen(
           if (urlInput.isNotEmpty()) {
             Box(
               modifier = Modifier
-                .size(28.dp)
+                .size(26.dp)
                 .clickable { urlInput = "" },
               contentAlignment = Alignment.Center
             ) {
@@ -332,33 +335,33 @@ fun AddDownloadScreen(
                 text = "✕",
                 style = TextStyle(
                   fontFamily = RivoraType.Mono,
-                  fontSize = 13.sp,
-                  color = Color(0xFF8C8C94)
+                  fontSize = 12.sp,
+                  color = RivoraColor.TextSecondary
                 )
               )
             }
           }
         }
 
-        // Feedback Area: Checking | Error | Warning | Verified File
+        // Feedback Area
         if (isChecking) {
           Row(
             modifier = Modifier
               .fillMaxWidth()
-              .padding(top = 8.dp),
+              .padding(top = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
           ) {
             Box(
               modifier = Modifier
-                .size(7.dp)
+                .size(6.dp)
                 .clip(CircleShape)
                 .background(RivoraColor.Orange)
             )
             Text(
               text = "Checking link...",
-              style = RivoraType.rivoraText(RivoraType.Mono, 12f, FontWeight.Medium, 0f, 16f).copy(
-                color = Color(0xFFA1A1A8)
+              style = RivoraType.rivoraText(RivoraType.Mono, 11.5f, FontWeight.Normal, 0f, 15f).copy(
+                color = RivoraColor.TextSecondary
               )
             )
           }
@@ -366,11 +369,11 @@ fun AddDownloadScreen(
           Row(
             modifier = Modifier
               .fillMaxWidth()
-              .padding(top = 8.dp)
+              .padding(top = 6.dp)
               .clip(RoundedCornerShape(8.dp))
-              .background(Color(0xFF221214))
-              .border(1.dp, Color(0xFF6B2528), RoundedCornerShape(8.dp))
-              .padding(horizontal = 12.dp, vertical = 8.dp),
+              .background(RivoraColor.DangerBg)
+              .border(1.dp, RivoraColor.DangerBorder, RoundedCornerShape(8.dp))
+              .padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
           ) {
@@ -378,12 +381,12 @@ fun AddDownloadScreen(
               modifier = Modifier
                 .size(6.dp)
                 .clip(CircleShape)
-                .background(Color(0xFFFF5252))
+                .background(RivoraColor.DangerText)
             )
             Text(
               text = probeError!!,
-              style = RivoraType.rivoraText(RivoraType.Sans, 12f, FontWeight.Medium, 0f, 16f).copy(
-                color = Color(0xFFFF7070)
+              style = RivoraType.rivoraText(RivoraType.Sans, 11.5f, FontWeight.Medium, 0f, 15f).copy(
+                color = RivoraColor.DangerText
               )
             )
           }
@@ -391,11 +394,11 @@ fun AddDownloadScreen(
           Row(
             modifier = Modifier
               .fillMaxWidth()
-              .padding(top = 8.dp)
+              .padding(top = 6.dp)
               .clip(RoundedCornerShape(8.dp))
-              .background(Color(0xFF221A10))
-              .border(1.dp, Color(0xFF7A4E1A), RoundedCornerShape(8.dp))
-              .padding(horizontal = 12.dp, vertical = 8.dp),
+              .background(RivoraColor.SurfaceRaised)
+              .border(1.dp, RivoraColor.OrangeBorder, RoundedCornerShape(8.dp))
+              .padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
           ) {
@@ -403,12 +406,12 @@ fun AddDownloadScreen(
               modifier = Modifier
                 .size(6.dp)
                 .clip(CircleShape)
-                .background(Color(0xFFFFB74D))
+                .background(RivoraColor.Orange)
             )
             Text(
               text = validationWarning!!,
-              style = RivoraType.rivoraText(RivoraType.Sans, 12f, FontWeight.Medium, 0f, 16f).copy(
-                color = Color(0xFFFFB74D)
+              style = RivoraType.rivoraText(RivoraType.Sans, 11.5f, FontWeight.Medium, 0f, 15f).copy(
+                color = RivoraColor.OrangeBright
               )
             )
           }
@@ -417,25 +420,25 @@ fun AddDownloadScreen(
           Column(
             modifier = Modifier
               .fillMaxWidth()
-              .padding(top = 10.dp),
+              .padding(top = 8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
           ) {
             Row(
               modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(10.dp))
-                .background(Color(0xFF161619))
-                .border(1.dp, Color(0x2238BDF8), RoundedCornerShape(10.dp))
+                .background(RivoraColor.CardInner)
+                .border(1.dp, RivoraColor.BorderSubtle, RoundedCornerShape(10.dp))
                 .padding(10.dp),
               verticalAlignment = Alignment.CenterVertically,
               horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-              FileTile(extension = file.ext, color = Color(0xFFC0C0CC))
+              FileTile(extension = file.ext)
               Column(modifier = Modifier.weight(1f)) {
                 Text(
                   text = file.name,
-                  style = RivoraType.rivoraText(RivoraType.Sans, 13.5f, FontWeight.SemiBold, 0f, 18f).copy(
-                    color = Color(0xFFEDEDEF)
+                  style = RivoraType.rivoraText(RivoraType.Sans, 13f, FontWeight.Medium, 0f, 17f).copy(
+                    color = RivoraColor.TextPrimary
                   ),
                   maxLines = 1,
                   overflow = TextOverflow.Ellipsis
@@ -443,8 +446,8 @@ fun AddDownloadScreen(
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                   text = "${file.size} · ${file.tag}",
-                  style = RivoraType.rivoraText(RivoraType.Mono, 11.5f, FontWeight.Normal, 0f, 15f).copy(
-                    color = Color(0xFFA1A1A8)
+                  style = RivoraType.rivoraText(RivoraType.Mono, 11f, FontWeight.Normal, 0f, 14f).copy(
+                    color = RivoraColor.TextSecondary
                   )
                 )
               }
@@ -453,25 +456,25 @@ fun AddDownloadScreen(
             Row(
               verticalAlignment = Alignment.CenterVertically,
               horizontalArrangement = Arrangement.spacedBy(6.dp),
-              modifier = Modifier.padding(start = 4.dp)
+              modifier = Modifier.padding(start = 2.dp)
             ) {
               Box(
                 modifier = Modifier
-                  .size(6.dp)
+                  .size(5.dp)
                   .clip(CircleShape)
-                  .background(Color(0xFF4ADE80))
+                  .background(RivoraColor.OrangeBright)
               )
               Text(
-                text = "Downloadable file verified",
-                style = RivoraType.rivoraText(RivoraType.Mono, 10.5f, FontWeight.Medium, 0f, 14f).copy(
-                  color = Color(0xFF4ADE80)
+                text = "Verified file ready",
+                style = RivoraType.rivoraText(RivoraType.Mono, 10f, FontWeight.Medium, 0f, 13f).copy(
+                  color = RivoraColor.OrangeBright
                 )
               )
             }
           }
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
         // Save to Row
         Row(
@@ -481,8 +484,8 @@ fun AddDownloadScreen(
         ) {
           Text(
             text = "Save to",
-            style = RivoraType.rivoraText(RivoraType.Sans, 14f, FontWeight.Normal, 0f, 18f).copy(
-              color = Color(0xFFA1A1A8)
+            style = RivoraType.rivoraText(RivoraType.Sans, 13.5f, FontWeight.Normal, 0f, 17f).copy(
+              color = RivoraColor.TextSecondary
             )
           )
           Row(
@@ -491,22 +494,22 @@ fun AddDownloadScreen(
           ) {
             Text(
               text = savePath,
-              style = RivoraType.rivoraText(RivoraType.Mono, 12.5f, FontWeight.Medium, 0f, 16f).copy(
-                color = Color(0xFFEDEDEF)
+              style = RivoraType.rivoraText(RivoraType.Mono, 12f, FontWeight.Medium, 0f, 15f).copy(
+                color = RivoraColor.TextPrimary
               )
             )
             RivoraButton(
               text = "Change",
               onClick = { folderPickerLauncher.launch(null) },
               variant = RivoraButtonVariant.DARK,
-              height = 30.dp
+              height = 28.dp
             )
           }
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
-        // Open .torrent Option Row
+        // Torrent file Row
         Row(
           modifier = Modifier.fillMaxWidth(),
           horizontalArrangement = Arrangement.SpaceBetween,
@@ -514,25 +517,25 @@ fun AddDownloadScreen(
         ) {
           Text(
             text = "Torrent file",
-            style = RivoraType.rivoraText(RivoraType.Sans, 14f, FontWeight.Normal, 0f, 18f).copy(
-              color = Color(0xFFA1A1A8)
+            style = RivoraType.rivoraText(RivoraType.Sans, 13.5f, FontWeight.Normal, 0f, 17f).copy(
+              color = RivoraColor.TextSecondary
             )
           )
           Row(
             modifier = Modifier
               .clip(RoundedCornerShape(8.dp))
-              .background(Color(0xFF1B1B1F))
-              .border(1.dp, Color(0xFF2E2E38), RoundedCornerShape(8.dp))
+              .background(RivoraColor.SurfaceRaised)
+              .border(1.dp, RivoraColor.BorderSubtle, RoundedCornerShape(8.dp))
               .clickable { torrentPickerLauncher.launch("*/*") }
               .padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
           ) {
-            FolderOutlineIcon(modifier = Modifier.size(13.dp), color = Color(0xFFEDEDEF))
+            FolderOutlineIcon(modifier = Modifier.size(12.dp), color = RivoraColor.TextPrimary)
             Text(
               text = selectedTorrentName ?: "Open .torrent",
-              style = RivoraType.rivoraText(RivoraType.Sans, 12f, FontWeight.Medium, 0f, 15f).copy(
-                color = if (selectedTorrentName != null) RivoraColor.OrangeBright else Color(0xFFEDEDEF)
+              style = RivoraType.rivoraText(RivoraType.Sans, 11.5f, FontWeight.Medium, 0f, 15f).copy(
+                color = if (selectedTorrentName != null) RivoraColor.OrangeBright else RivoraColor.TextPrimary
               ),
               maxLines = 1,
               overflow = TextOverflow.Ellipsis
@@ -540,9 +543,9 @@ fun AddDownloadScreen(
           }
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
-        // Networks Row with Cellular & Wi-Fi pills
+        // Networks Row
         Row(
           modifier = Modifier.fillMaxWidth(),
           horizontalArrangement = Arrangement.SpaceBetween,
@@ -550,78 +553,65 @@ fun AddDownloadScreen(
         ) {
           Text(
             text = "Networks",
-            style = RivoraType.rivoraText(RivoraType.Sans, 14f, FontWeight.Normal, 0f, 18f).copy(
-              color = Color(0xFFA1A1A8)
+            style = RivoraType.rivoraText(RivoraType.Sans, 13.5f, FontWeight.Normal, 0f, 17f).copy(
+              color = RivoraColor.TextSecondary
             )
           )
           Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            // Wi-Fi Pill (Orange Theme)
             if (isWifiConnected) {
               Row(
                 modifier = Modifier
                   .clip(RoundedCornerShape(999.dp))
                   .background(RivoraColor.OrangeDim)
                   .border(1.dp, RivoraColor.OrangeBorder, RoundedCornerShape(999.dp))
-                  .padding(horizontal = 10.dp, vertical = 6.dp),
+                  .padding(horizontal = 10.dp, vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
               ) {
-                NetworkDot(
-                  color = RivoraColor.OrangeBright,
-                  size = 8.dp
-                )
+                NetworkDot(color = RivoraColor.OrangeBright, size = 7.dp)
                 Text(
                   text = "Wi-Fi",
-                  style = RivoraType.rivoraText(RivoraType.Sans, 12f, FontWeight.Medium, 0f, 16f).copy(
-                    color = Color(0xFFEDEDEF)
+                  style = RivoraType.rivoraText(RivoraType.Sans, 11.5f, FontWeight.Medium, 0f, 15f).copy(
+                    color = RivoraColor.TextPrimary
                   )
                 )
               }
             }
 
-            // Cellular Pill (White / Crisp Silver Theme)
             if (isCellularConnected) {
               Row(
                 modifier = Modifier
                   .clip(RoundedCornerShape(999.dp))
                   .background(RivoraColor.StreamSecondaryDim)
                   .border(1.dp, RivoraColor.StreamSecondaryBorder, RoundedCornerShape(999.dp))
-                  .padding(horizontal = 10.dp, vertical = 6.dp),
+                  .padding(horizontal = 10.dp, vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
               ) {
-                NetworkDot(
-                  color = Color(0xFFFFFFFF),
-                  size = 8.dp
-                )
+                NetworkDot(color = Color(0xFFFFFFFF), size = 7.dp)
                 Text(
                   text = "Cellular",
-                  style = RivoraType.rivoraText(RivoraType.Sans, 12f, FontWeight.Medium, 0f, 16f).copy(
-                    color = Color(0xFFEDEDEF)
+                  style = RivoraType.rivoraText(RivoraType.Sans, 11.5f, FontWeight.Medium, 0f, 15f).copy(
+                    color = RivoraColor.TextPrimary
                   )
                 )
               }
             }
 
-            // Offline Indicator (if neither connected)
             if (!isWifiConnected && !isCellularConnected) {
               Row(
                 modifier = Modifier
                   .clip(RoundedCornerShape(999.dp))
-                  .background(Color(0xFF1E1E22))
+                  .background(RivoraColor.SurfaceRaised)
                   .border(1.dp, RivoraColor.BorderSubtle, RoundedCornerShape(999.dp))
-                  .padding(horizontal = 10.dp, vertical = 6.dp),
+                  .padding(horizontal = 10.dp, vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
               ) {
-                NetworkDot(
-                  color = RivoraColor.TextDisabled,
-                  size = 8.dp,
-                  hasHalo = false
-                )
+                NetworkDot(color = RivoraColor.TextDisabled, size = 7.dp, hasHalo = false)
                 Text(
                   text = "Offline",
-                  style = RivoraType.rivoraText(RivoraType.Sans, 12f, FontWeight.Medium, 0f, 16f).copy(
+                  style = RivoraType.rivoraText(RivoraType.Sans, 11.5f, FontWeight.Medium, 0f, 15f).copy(
                     color = RivoraColor.TextMuted
                   )
                 )
@@ -630,15 +620,14 @@ fun AddDownloadScreen(
           }
         }
 
-        Spacer(modifier = Modifier.height(18.dp))
+        Spacer(modifier = Modifier.height(14.dp))
 
-        // Bottom Action Buttons matching Screenshot 1 & 2
+        // Bottom Action Buttons
         Row(
           modifier = Modifier.fillMaxWidth(),
           horizontalArrangement = Arrangement.End,
           verticalAlignment = Alignment.CenterVertically
         ) {
-          // Cancel Button
           RivoraButton(
             text = "Cancel",
             onClick = {
@@ -646,52 +635,41 @@ fun AddDownloadScreen(
               onNavigateToQueue()
             },
             variant = RivoraButtonVariant.DARK,
-            height = 36.dp
+            height = 34.dp
           )
 
-          Spacer(modifier = Modifier.width(10.dp))
+          Spacer(modifier = Modifier.width(8.dp))
 
-          // Action Button: "Checking" vs "Download"
           if (isChecking) {
             Box(
               modifier = Modifier
-                .height(36.dp)
+                .height(34.dp)
                 .clip(RoundedCornerShape(8.dp))
-                .background(Color(0xFF382C18))
-                .border(1.dp, Color(0xFF6B481B), RoundedCornerShape(8.dp))
-                .padding(horizontal = 16.dp),
+                .background(RivoraColor.SurfaceRaised)
+                .border(1.dp, RivoraColor.BorderDefault, RoundedCornerShape(8.dp))
+                .padding(horizontal = 14.dp),
               contentAlignment = Alignment.Center
             ) {
               Text(
                 text = "Checking...",
-                style = RivoraType.rivoraText(RivoraType.Sans, 14f, FontWeight.SemiBold, 0f, 18f).copy(
-                  color = Color(0xFFE5A044)
+                style = RivoraType.rivoraText(RivoraType.Sans, 13f, FontWeight.Medium, 0f, 16f).copy(
+                  color = RivoraColor.OrangeBright
                 )
               )
             }
           } else {
             val isDownloadReady = (detectedFile != null) && !isChecking && probeError == null && validationWarning == null
-            Box(
-              modifier = Modifier
-                .height(36.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(if (isDownloadReady) Color(0xFFE5A044) else Color(0x1AFFFFFF))
-                .border(1.dp, if (isDownloadReady) Color(0xFFE5A044) else Color(0x22FFFFFF), RoundedCornerShape(8.dp))
-                .clickable(enabled = isDownloadReady) {
-                  val file = detectedFile ?: return@clickable
-                  val startUrl = file.resolvedUrl.ifBlank { urlInput.trim() }
-                  onStartDownload(startUrl, file.name, file.totalBytes, file.isResumable, selectedFolderUri, savePath)
-                }
-                .padding(horizontal = 18.dp),
-              contentAlignment = Alignment.Center
-            ) {
-              Text(
-                text = "Download",
-                style = RivoraType.rivoraText(RivoraType.Sans, 14f, FontWeight.SemiBold, 0f, 18f).copy(
-                  color = if (isDownloadReady) Color(0xFF17171A) else Color(0x55FFFFFF)
-                )
-              )
-            }
+            RivoraButton(
+              text = "Download",
+              onClick = {
+                val file = detectedFile ?: return@RivoraButton
+                val startUrl = file.resolvedUrl.ifBlank { urlInput.trim() }
+                onStartDownload(startUrl, file.name, file.totalBytes, file.isResumable, selectedFolderUri, savePath)
+              },
+              variant = RivoraButtonVariant.AMBER,
+              height = 34.dp,
+              enabled = isDownloadReady
+            )
           }
         }
       }
@@ -701,16 +679,13 @@ fun AddDownloadScreen(
   }
 }
 
-/**
- * Clean vector outline folder icon matching the SVG from rivora.app
- */
 @Composable
 private fun FolderOutlineIcon(
   modifier: Modifier = Modifier,
   color: Color = Color(0xFFC8C8CE)
 ) {
   Canvas(modifier = modifier) {
-    val strokeWidth = 1.4.dp.toPx()
+    val strokeWidth = 1.3.dp.toPx()
     val w = size.width
     val h = size.height
 

@@ -1,4 +1,4 @@
-﻿package com.rivora.ui.screens
+package com.rivora.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -26,7 +26,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
@@ -34,24 +33,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material3.Icon
 import com.rivora.data.DownloadItem
-import com.rivora.data.DownloadStatus
 import com.rivora.theme.RivoraColor
 import com.rivora.theme.RivoraType
 import com.rivora.ui.components.NetworkDot
 import com.rivora.ui.components.RivoraButton
 import com.rivora.ui.components.RivoraButtonVariant
 import com.rivora.ui.components.RivoraCard
-import com.rivora.ui.components.RivoraCheckbox
 import com.rivora.ui.components.RivoraInsetBox
 
 /**
- * Downloads Screen matching Screenshot 3 & UI Kit Section 9.
- * Integrates the authentic Add Download panel with spacious input bar and Add action,
- * and the Queue panel with File/Torrent badges, dual progress styles, and subtle orange ambient glow.
+ * Downloads Screen (Rivora Editorial Redesign):
+ * Restrained, editorial, tactile list management screen.
+ * Preserves all existing parameters, callbacks, and state wiring.
  */
 @Composable
 fun DownloadsListScreen(
@@ -81,13 +75,13 @@ fun DownloadsListScreen(
     Row(
       modifier = Modifier
         .fillMaxWidth()
-        .padding(horizontal = 16.dp, vertical = 10.dp),
+        .padding(horizontal = 16.dp, vertical = 12.dp),
       horizontalArrangement = Arrangement.SpaceBetween,
       verticalAlignment = Alignment.CenterVertically
     ) {
       Text(
-        text = "All downloads ▾",
-        style = RivoraType.ListTitle.copy(color = RivoraColor.TextPrimary)
+        text = "All downloads",
+        style = RivoraType.ListTitle.copy(color = RivoraColor.TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
       )
 
       Row(
@@ -101,14 +95,14 @@ fun DownloadsListScreen(
             .background(RivoraColor.Surface)
             .border(1.dp, RivoraColor.BorderDefault, RoundedCornerShape(8.dp))
             .clickable { onOpenNetworks() }
-            .padding(horizontal = 10.dp, vertical = 7.dp),
+            .padding(horizontal = 10.dp, vertical = 6.dp),
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-          NetworkDot(color = RivoraColor.Orange, size = 10.dp)
+          NetworkDot(color = RivoraColor.Orange, size = 7.dp)
           Text(
-            text = when (activeNetworks) { 2 -> "2 networks ▾"; 1 -> "1 network ▾"; else -> "Offline ▾" },
-            style = RivoraType.ButtonLabel.copy(color = RivoraColor.TextPrimary)
+            text = when (activeNetworks) { 2 -> "2 networks"; 1 -> "1 network"; else -> "Offline" },
+            style = RivoraType.ButtonLabel.copy(color = RivoraColor.TextPrimary, fontSize = 11.sp)
           )
         }
 
@@ -117,21 +111,21 @@ fun DownloadsListScreen(
           text = "+ New download",
           onClick = onOpenNewDownload,
           variant = RivoraButtonVariant.AMBER,
-          height = 34.dp
+          height = 32.dp
         )
       }
     }
 
     Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(RivoraColor.BorderSubtle))
 
-    // 2. Scrollable Cards matching Screenshot 3
+    // 2. Scrollable Cards
     LazyColumn(
       modifier = Modifier
         .weight(1f)
         .padding(horizontal = 16.dp, vertical = 12.dp),
-      verticalArrangement = Arrangement.spacedBy(16.dp)
+      verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-      // Card 1: Add Download Panel matching Screenshot 3
+      // Card 1: Add download Panel
       item {
         RivoraCard {
           Row(
@@ -141,7 +135,7 @@ fun DownloadsListScreen(
           ) {
             Text(
               text = "Add download",
-              style = RivoraType.headingCard.copy(color = RivoraColor.TextPrimary)
+              style = RivoraType.headingCard.copy(color = RivoraColor.TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             )
             Text(
               text = "URL · MAGNET · .TORRENT",
@@ -149,15 +143,15 @@ fun DownloadsListScreen(
             )
           }
 
-          // Spacious 52dp Input Bar with integrated Add button
+          // Input Bar with Add button
           Row(
             modifier = Modifier
               .fillMaxWidth()
-              .height(52.dp)
-              .clip(RoundedCornerShape(14.dp))
+              .height(46.dp)
+              .clip(RoundedCornerShape(10.dp))
               .background(RivoraColor.SurfaceRaised)
-              .border(1.dp, RivoraColor.BorderDefault, RoundedCornerShape(14.dp))
-              .padding(start = 14.dp, end = 6.dp),
+              .border(1.dp, RivoraColor.BorderDefault, RoundedCornerShape(10.dp))
+              .padding(start = 12.dp, end = 6.dp),
             verticalAlignment = Alignment.CenterVertically
           ) {
             BasicTextField(
@@ -167,7 +161,7 @@ fun DownloadsListScreen(
               cursorBrush = SolidColor(RivoraColor.Orange),
               textStyle = TextStyle(
                 fontFamily = RivoraType.Mono,
-                fontSize = 12.5.sp,
+                fontSize = 12.sp,
                 color = RivoraColor.TextPrimary
               ),
               modifier = Modifier.weight(1f),
@@ -177,7 +171,7 @@ fun DownloadsListScreen(
                     text = "magnet:?xt=... or https://...",
                     style = TextStyle(
                       fontFamily = RivoraType.Mono,
-                      fontSize = 12.5.sp,
+                      fontSize = 12.sp,
                       color = RivoraColor.TextMuted
                     )
                   )
@@ -190,13 +184,13 @@ fun DownloadsListScreen(
               text = "Add",
               onClick = onOpenNewDownload,
               variant = RivoraButtonVariant.AMBER,
-              height = 40.dp
+              height = 34.dp
             )
           }
         }
       }
 
-      // Card 2: Queue Panel matching Screenshot 3
+      // Card 2: Queue Panel
       item {
         RivoraCard {
           Row(
@@ -206,15 +200,15 @@ fun DownloadsListScreen(
           ) {
             Text(
               text = "Queue",
-              style = RivoraType.headingCard.copy(color = RivoraColor.TextPrimary)
+              style = RivoraType.headingCard.copy(color = RivoraColor.TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             )
             Text(
-              text = "2 DOWNLOADING",
-              style = RivoraType.Eyebrow.copy(color = RivoraColor.TextSecondary)
+              text = "Downloading",
+              style = RivoraType.Eyebrow.copy(color = RivoraColor.OrangeBright)
             )
           }
 
-          // Item 1: Active File (Orange progress)
+          // Item 1: Active File
           QueueItemRow(
             badgeText = "FILE",
             isTorrent = false,
@@ -223,26 +217,26 @@ fun DownloadsListScreen(
             subtitle = String.format("%.1f GB of %.1f GB · %s",
               activeItem.downloadedBytes / (1024f*1024f*1024f),
               activeItem.totalBytes / (1024f*1024f*1024f),
-              if (activeNetworks > 1) " networks" else " network"
+              if (activeNetworks > 1) "2 networks" else "1 network"
             ),
             progress = progress,
             barColor = RivoraColor.Orange,
             onClick = { onOpenItem(activeItem) }
           )
 
-          // Item 2: Finished / Aggregating Torrent (Silver progress)
+          // Item 2: Finished / Torrent
           QueueItemRow(
             badgeText = "TORRENT",
             isTorrent = true,
             title = finishedItem.fileName,
             percentText = "34%",
-            subtitle = "2.0 GB of 5.8 GB · 48 peers · 2 networks",
+            subtitle = "2.0 GB of 5.8 GB · 48 peers",
             progress = 0.34f,
             barColor = RivoraColor.StreamSecondary,
             onClick = { onOpenItem(finishedItem) }
           )
 
-          // Item 3: Queued File (Muted, no progress)
+          // Item 3: Queued
           QueueItemRow(
             badgeText = "FILE",
             isTorrent = false,
@@ -277,7 +271,7 @@ fun DownloadsListScreen(
         text = "View Active Download →",
         onClick = { onOpenItem(activeItem) },
         variant = RivoraButtonVariant.DARK,
-        height = 32.dp
+        height = 30.dp
       )
     }
   }
@@ -295,31 +289,30 @@ private fun QueueItemRow(
   isQueued: Boolean = false,
   onClick: () -> Unit
 ) {
-  RivoraInsetBox(padding = 14.dp) {
+  RivoraInsetBox(padding = 12.dp) {
     Column(
       modifier = Modifier
         .fillMaxWidth()
         .clickable { onClick() },
-      verticalArrangement = Arrangement.spacedBy(8.dp)
+      verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
       Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
       ) {
-        // Badge
         Box(
           modifier = Modifier
             .clip(RoundedCornerShape(6.dp))
-            .background(if (isTorrent) RivoraColor.OrangeDim else Color(0xFF282830))
-            .border(1.dp, if (isTorrent) RivoraColor.OrangeBorder else Color(0xFF383844), RoundedCornerShape(6.dp))
-            .padding(horizontal = 7.dp, vertical = 3.dp),
+            .background(RivoraColor.SurfaceRaised)
+            .border(1.dp, RivoraColor.BorderSubtle, RoundedCornerShape(6.dp))
+            .padding(horizontal = 6.dp, vertical = 2.dp),
           contentAlignment = Alignment.Center
         ) {
           Text(
             text = badgeText,
-            style = RivoraType.rivoraText(RivoraType.Mono, 9.5f, FontWeight.SemiBold, 0.4f, 12f).copy(
-              color = if (isTorrent) RivoraColor.OrangeBright else Color(0xFFC0C0CC)
+            style = RivoraType.rivoraText(RivoraType.Mono, 9.5f, FontWeight.SemiBold, 0f, 12f).copy(
+              color = if (isTorrent) RivoraColor.OrangeBright else RivoraColor.TextSecondary
             )
           )
         }
@@ -337,7 +330,7 @@ private fun QueueItemRow(
 
         Text(
           text = percentText,
-          style = RivoraType.rivoraText(RivoraType.Mono, 12f, FontWeight.SemiBold, 0f, 15f).copy(
+          style = RivoraType.rivoraText(RivoraType.Mono, 11.5f, FontWeight.Medium, 0f, 15f).copy(
             color = if (isQueued) RivoraColor.TextMuted else RivoraColor.TextSecondary
           )
         )
@@ -354,7 +347,7 @@ private fun QueueItemRow(
         Box(
           modifier = Modifier
             .fillMaxWidth()
-            .height(5.dp)
+            .height(4.dp)
             .clip(RoundedCornerShape(999.dp))
             .background(RivoraColor.ProgressTrack)
         ) {

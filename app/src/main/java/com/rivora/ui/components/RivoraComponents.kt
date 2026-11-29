@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,8 +36,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -53,73 +52,55 @@ import com.rivora.theme.RivoraType
 import com.rivora.theme.liquidGlass
 
 /**
- * Standard Card Container (22dp radius, subtle border, optional ambient orange aura or liquid glass)
+ * Standard Card Container (Restrained editorial surface, hairline border, flattened hierarchy)
  */
 @Composable
 fun RivoraCard(
   modifier: Modifier = Modifier,
-  hasAura: Boolean = false,
+  hasAura: Boolean = false, // retained for signature compatibility; editorial design uses clean flat surfaces
   backdrop: LayerBackdrop? = null,
   content: @Composable ColumnScope.() -> Unit
 ) {
   val cardModifier = if (backdrop != null) {
     modifier
       .fillMaxWidth()
-      .liquidGlass(backdrop, radius = 22.dp)
+      .liquidGlass(backdrop, radius = 16.dp)
   } else {
     modifier
       .fillMaxWidth()
-      .clip(RoundedCornerShape(22.dp))
+      .clip(RoundedCornerShape(16.dp))
       .background(RivoraColor.Surface)
-      .border(1.dp, RivoraColor.BorderSubtle, RoundedCornerShape(22.dp))
+      .border(1.dp, RivoraColor.BorderSubtle, RoundedCornerShape(16.dp))
   }
 
   Box(
     modifier = cardModifier
   ) {
-    if (hasAura && backdrop == null) {
-      Box(
-        modifier = Modifier
-          .matchParentSize()
-          .background(
-            Brush.radialGradient(
-              colors = listOf(
-                RivoraColor.Orange.copy(alpha = 0.22f),
-                RivoraColor.OrangeDeep.copy(alpha = 0.10f),
-                Color.Transparent
-              ),
-              center = Offset(850f, -50f),
-              radius = 550f
-            )
-          )
-      )
-    }
-
     Column(
       modifier = Modifier
         .fillMaxWidth()
-        .padding(18.dp),
-      verticalArrangement = Arrangement.spacedBy(14.dp),
+        .padding(16.dp),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
       content = content
     )
   }
 }
 
 /**
- * Inset Box Container (16dp radius, #222225 bg, #27272A border)
+ * Inset Box Container (12dp radius, clean surface)
  */
 @Composable
 fun RivoraInsetBox(
   modifier: Modifier = Modifier,
-  padding: Dp = 14.dp,
+  padding: Dp = 12.dp,
   content: @Composable () -> Unit
 ) {
   Box(
     modifier = modifier
       .fillMaxWidth()
-      .clip(RoundedCornerShape(16.dp))
+      .clip(RoundedCornerShape(12.dp))
       .background(RivoraColor.CardInner)
-      .border(1.dp, RivoraColor.BorderSubtle, RoundedCornerShape(16.dp))
+      .border(1.dp, RivoraColor.BorderSubtle, RoundedCornerShape(12.dp))
       .padding(padding)
   ) {
     content()
@@ -127,7 +108,7 @@ fun RivoraInsetBox(
 }
 
 /**
- * Button Variants matching authentic Rivora specs
+ * Button Variants matching editorial tactile specs
  */
 enum class RivoraButtonVariant {
   DEFAULT,
@@ -156,12 +137,14 @@ fun RivoraButton(
   }
 
   val interactionSource = remember { MutableInteractionSource() }
+  val isPressed by interactionSource.collectIsPressedAsState()
+  val alphaFactor = if (isPressed) 0.8f else 1.0f
 
   Box(
     modifier = modifier
       .height(height)
       .clip(RoundedCornerShape(8.dp))
-      .background(if (enabled) bg else bg.copy(alpha = 0.35f))
+      .background(if (enabled) bg.copy(alpha = alphaFactor) else bg.copy(alpha = 0.35f))
       .border(1.dp, if (enabled) border else border.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
       .clickable(
         interactionSource = interactionSource,
@@ -169,7 +152,7 @@ fun RivoraButton(
         enabled = enabled,
         onClick = onClick
       )
-      .padding(horizontal = 12.dp),
+      .padding(horizontal = 14.dp),
     contentAlignment = Alignment.Center
   ) {
     Row(
@@ -195,7 +178,7 @@ fun RivoraButton(
 private data class Quad<A, B, C, D>(val a: A, val b: B, val c: C, val d: D)
 
 /**
- * Custom Pill Switch matching authentic Rivora orange toggle with white thumb
+ * Custom Pill Switch matching editorial orange toggle with white thumb
  */
 @Composable
 fun RivoraSwitch(
@@ -212,18 +195,18 @@ fun RivoraSwitch(
   )
   val trackColor by animateColorAsState(
     targetValue = when {
-      !enabled -> Color(0xFF1E1E22)
+      !enabled -> Color(0xFF1A1A20)
       checked -> activeTrackColor
-      else -> Color(0xFF26262F)
+      else -> Color(0xFF24242C)
     },
     animationSpec = tween(150),
     label = "trackColor"
   )
   val thumbColor by animateColorAsState(
     targetValue = when {
-      !enabled -> Color(0xFF505058)
+      !enabled -> Color(0xFF484852)
       checked -> Color.White
-      else -> Color(0xFF8E8E99)
+      else -> Color(0xFF888894)
     },
     animationSpec = tween(150),
     label = "thumbColor"
@@ -231,7 +214,7 @@ fun RivoraSwitch(
 
   Box(
     modifier = modifier
-      .size(44.dp, 44.dp) // Touch target
+      .size(48.dp) // Accessible touch target
       .toggleable(
         value = checked,
         role = Role.Switch,
@@ -245,7 +228,7 @@ fun RivoraSwitch(
         .size(34.dp, 20.dp)
         .clip(RoundedCornerShape(999.dp))
         .background(trackColor)
-        .border(1.dp, if (checked && enabled) activeTrackColor else Color(0xFF383844), RoundedCornerShape(999.dp))
+        .border(1.dp, if (checked && enabled) activeTrackColor else RivoraColor.OutlineSoft, RoundedCornerShape(999.dp))
     ) {
       Box(
         modifier = Modifier
@@ -259,7 +242,7 @@ fun RivoraSwitch(
 }
 
 /**
- * Custom 18x18dp Checkbox matching Rivora orange check
+ * Custom Checkbox matching editorial orange accent
  */
 @Composable
 fun RivoraCheckbox(
@@ -267,8 +250,8 @@ fun RivoraCheckbox(
   onCheckedChange: (Boolean) -> Unit,
   modifier: Modifier = Modifier,
   checkColor: Color = RivoraColor.Orange,
-  checkmarkColor: Color = Color(0xFF0A0A0B),
-  touchTargetSize: Dp = 20.dp
+  checkmarkColor: Color = Color(0xFF0A0A0C),
+  touchTargetSize: Dp = 24.dp
 ) {
   Box(
     modifier = modifier
@@ -307,7 +290,7 @@ fun RivoraCheckbox(
 }
 
 /**
- * Live Status Pill with animated pulsing dot
+ * Live Status Pill with subtle state indication
  */
 @Composable
 fun LiveStatusPill(
@@ -318,16 +301,16 @@ fun LiveStatusPill(
   val infiniteTransition = rememberInfiniteTransition(label = "pulse")
   val alpha by infiniteTransition.animateFloat(
     initialValue = 1f,
-    targetValue = 0.35f,
+    targetValue = 0.4f,
     animationSpec = infiniteRepeatable(
-      animation = tween(750),
+      animation = tween(800),
       repeatMode = RepeatMode.Reverse
     ),
     label = "alpha"
   )
 
-  val bg = if (isPaused) Color(0x1F8E8E99) else RivoraColor.OrangeDim
-  val border = if (isPaused) Color(0x4D8E8E99) else RivoraColor.OrangeBorder
+  val bg = if (isPaused) Color(0x1A888894) else RivoraColor.OrangeDim
+  val border = if (isPaused) Color(0x33888894) else RivoraColor.OrangeBorder
   val textColor = if (isPaused) RivoraColor.TextSecondary else RivoraColor.OrangeBright
 
   Row(
@@ -356,20 +339,20 @@ fun LiveStatusPill(
 }
 
 /**
- * File Icon Tile (42x42dp rounded tile)
+ * File Icon Tile (40x40dp rounded tile)
  */
 @Composable
 fun FileTile(
   extension: String,
   modifier: Modifier = Modifier,
-  color: Color = Color(0xFFC0C0CC)
+  color: Color = Color(0xFFB5B5C0)
 ) {
   Box(
     modifier = modifier
-      .size(42.dp)
-      .clip(RoundedCornerShape(10.dp))
-      .background(Color(0xFF22222A))
-      .border(1.dp, Color(0xFF33333F), RoundedCornerShape(10.dp)),
+      .size(40.dp)
+      .clip(RoundedCornerShape(8.dp))
+      .background(RivoraColor.SurfaceRaised)
+      .border(1.dp, RivoraColor.OutlineSoft, RoundedCornerShape(8.dp)),
     contentAlignment = Alignment.Center
   ) {
     Text(
@@ -380,14 +363,14 @@ fun FileTile(
 }
 
 /**
- * Large File Progress Bar with Mixed Dual-Stream Support (Unified single bar blending Orange + White)
+ * Slim Solid Progress Bar
  */
 @Composable
 fun LargeProgressBar(
   progress: Float,
   modifier: Modifier = Modifier,
   secondaryProgress: Float = 0f,
-  height: Dp = 6.dp
+  height: Dp = 5.dp
 ) {
   val totalRatio = (progress + secondaryProgress).coerceIn(0f, 1f)
   Box(
@@ -398,34 +381,19 @@ fun LargeProgressBar(
       .background(RivoraColor.ProgressTrack)
   ) {
     if (totalRatio > 0f) {
-      val brush = if (secondaryProgress > 0.02f) {
-        // Mixed single bar blending Orange Wi-Fi and White/Silver secondary
-        Brush.horizontalGradient(
-          colors = listOf(
-            RivoraColor.Orange,
-            RivoraColor.OrangeBright,
-            Color(0xFFE8E8EE),
-            Color(0xFFC8C8CE)
-          )
-        )
-      } else {
-        Brush.horizontalGradient(
-          colors = listOf(RivoraColor.Orange, RivoraColor.OrangeBright)
-        )
-      }
       Box(
         modifier = Modifier
           .fillMaxWidth(totalRatio)
           .fillMaxHeight()
           .clip(RoundedCornerShape(999.dp))
-          .background(brush)
+          .background(RivoraColor.Orange)
       )
     }
   }
 }
 
 /**
- * Mini Stat Box (3-column summary items)
+ * Mini Stat Box
  */
 @Composable
 fun MiniStatBox(
@@ -436,10 +404,10 @@ fun MiniStatBox(
 ) {
   Column(
     modifier = modifier
-      .clip(RoundedCornerShape(10.dp))
+      .clip(RoundedCornerShape(8.dp))
       .background(RivoraColor.CardInner)
-      .border(1.dp, RivoraColor.BorderSubtle, RoundedCornerShape(10.dp))
-      .padding(horizontal = 8.dp, vertical = 8.dp),
+      .border(1.dp, RivoraColor.BorderSubtle, RoundedCornerShape(8.dp))
+      .padding(horizontal = 10.dp, vertical = 8.dp),
     verticalArrangement = Arrangement.spacedBy(4.dp)
   ) {
     Text(
@@ -456,14 +424,14 @@ fun MiniStatBox(
 }
 
 /**
- * Glowing Halo Network Dot
+ * Network Dot
  */
 @Composable
 fun NetworkDot(
   color: Color,
   modifier: Modifier = Modifier,
-  size: Dp = 10.dp,
-  hasHalo: Boolean = true
+  size: Dp = 8.dp,
+  hasHalo: Boolean = false
 ) {
   Box(
     modifier = modifier.size(size),
@@ -472,14 +440,14 @@ fun NetworkDot(
     if (hasHalo) {
       Box(
         modifier = Modifier
-          .size(size)
+          .size(size + 4.dp)
           .clip(CircleShape)
-          .background(color.copy(alpha = 0.28f))
+          .background(color.copy(alpha = 0.2f))
       )
     }
     Box(
       modifier = Modifier
-        .size(if (hasHalo) (size * 0.6f) else size)
+        .size(size)
         .clip(CircleShape)
         .background(color)
     )
